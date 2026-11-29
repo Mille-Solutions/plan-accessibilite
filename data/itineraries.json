@@ -78,22 +78,6 @@
         }
       },
       "to": "ycm"
-    },
-    {
-      "id": "odeon",
-      "name": {
-        "fr": "Beausoleil (Tour Odéon) → Yacht Club",
-        "en": "Beausoleil (Odéon Tower) → Yacht Club"
-      },
-      "from": {
-        "lat": 43.74865,
-        "lon": 7.43005,
-        "label": {
-          "fr": "Beausoleil, près de la Tour Odéon",
-          "en": "Beausoleil, near the Odéon Tower"
-        }
-      },
-      "to": "ycm"
     }
   ]
 }

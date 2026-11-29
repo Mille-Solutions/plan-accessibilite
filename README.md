@@ -52,7 +52,7 @@ avec des contrastes d'au moins 4,5:1.
   - peut afficher en comparaison le trajet piéton le plus court (avec escaliers).
 - **Trajets de référence** (cas de test) : Bd de Belgique par la gare (ascenseur Sainte-Dévote / Belgique,
   galerie Sainte-Dévote, sortie Port Hercule), Adagio Beausoleil,
-  Odalys Beausoleil, Beausoleil près de la Tour Odéon → Yacht Club.
+  Odalys Beausoleil → Yacht Club.
 - **Mon trajet** : départ / arrivée posés sur la carte (ou « Ma position »), marqueurs déplaçables.
 - **OpenRouteService (optionnel)** : avec une clé API gratuite, comparaison avec leur profil « wheelchair ».
 
