@@ -1,8 +1,8 @@
 // Application principale : carte Leaflet, couches PMR, itinéraires.
 /* global L */
-import { Router } from './router.js?v=202611291500';
-import { isOpen } from './hours.js?v=202611291500';
-import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202611291500';
+import { Router } from './router.js?v=202611291600';
+import { isOpen } from './hours.js?v=202611291600';
+import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202611291600';
 
 const CENTER = [43.7395, 7.4235];
 const WHEELCHAIR_SPEED = 55; // m/min (≈ 3,3 km/h, prudent en terrain urbain)
@@ -231,7 +231,32 @@ function popupHtml(p) {
     ${p.category === 'elevator' && !p.routable ? `<p class="muted">${esc(t('notRoutable'))}</p>` : ''}
     ${p['wheelchair:description'] ? `<p>${esc(p['wheelchair:description'])}</p>` : ''}
     ${galleryHtml(photos, title)}
-    <p><a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener">${esc(t('editOsm'))}</a></p>`;
+    ${p.correction
+    ? `<p class="muted">${esc(t('fieldAdded'))}</p>`
+    : `<p><a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener">${esc(t('editOsm'))}</a></p>`}`;
+}
+
+/**
+ * Ascenseurs absents d'OSM, déclarés dans data/corrections.json (addLinks de type « elevator ») :
+ * ajoutés à la couche Ascenseurs, sauf si l'ascenseur OSM de référence (osmRef) y figure déjà.
+ */
+function addCorrectionPois(pois, corrections) {
+  for (const link of corrections?.addLinks || []) {
+    if (link.type !== 'elevator') continue;
+    if (pois.features.some((f) => f.properties.category === 'elevator' && f.properties.osm === link.osmRef)) continue;
+    const ends = [link.from, link.to].filter((p) => p.lat !== undefined);
+    if (!ends.length) continue;
+    const lat = ends.reduce((s, p) => s + p.lat, 0) / ends.length;
+    const lon = ends.reduce((s, p) => s + p.lon, 0) / ends.length;
+    pois.features.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [lon, lat] },
+      properties: {
+        category: 'elevator', osm: link.osmRef || null, name: link.name || null, wheelchair: link.wheelchair || 'yes',
+        opening_hours: link.opening_hours || null, level: link.level || null, routable: true, correction: true,
+      },
+    });
+  }
 }
 
 // ---------------------------------------------------------------- Couches
@@ -967,6 +992,7 @@ async function init() {
     ]);
     const corrections = await loadJson('data/corrections.json').catch(() => null);
     state.network = network;
+    addCorrectionPois(pois, corrections);
     state.pois = pois;
     state.itineraries = itineraries;
     indexPhotos(await loadJson('data/photos.json').catch(() => ({ photos: [] })));
