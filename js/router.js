@@ -1,8 +1,8 @@
 // Calcul d'itinéraire PMR côté client (Dijkstra) sur le graphe produit par network-builder.js.
 // Module ES sans dépendance, utilisé par l'application et par les tests Node.
 
-import { FLAGS, haversine } from './network-builder.js?v=202611171908';
-import { isOpen } from './hours.js?v=202611171908';
+import { FLAGS, haversine } from './network-builder.js?v=202611291200';
+import { isOpen } from './hours.js?v=202611291200';
 
 const DEFAULTS = {
   wheelchair: true,     // exclut escaliers, escalators, wheelchair=no, obstacles
@@ -10,7 +10,10 @@ const DEFAULTS = {
   respectHours: true,   // exclut les ascenseurs fermés à l'heure demandée
   date: null,           // Date du trajet (défaut : maintenant)
   elevatorPenalty: 80,  // coût fixe d'un ascenseur en mètres équivalents (≈ 1 min 30 d'attente) : évite les montées-descentes inutiles
+  ferries: true,        // autorise les traversées en bateau (bateau-bus)
 };
+
+const METERS_PER_MIN = 55; // vitesse en fauteuil retenue pour convertir les minutes de bateau en mètres équivalents
 
 const SNAP_RADIUS = 120; // m
 // Seuls les nœuds à moins de (plus proche + SNAP_SLACK) sont candidats : sinon le trajet peut « sauter »
@@ -59,6 +62,7 @@ export class Router {
   constructor(network, corrections = null) {
     this.net = network;
     if (corrections?.addLinks?.length) this._addLinks(corrections.addLinks);
+    if (corrections?.ferries?.length) this._addLinks(corrections.ferries.map((f) => ({ ...f, ferry: true })));
     const excluded = new Set((corrections?.excludeWays || []).map((x) => Number(String(x.osm ?? x).replace('way/', ''))));
     if (excluded.size) {
       for (let e = 0; e < network.edges.length / 5; e++) {
@@ -110,12 +114,31 @@ export class Router {
       }
       return best;
     };
-    this.linkErrors = [];
+    this.linkErrors ??= [];
     for (const link of links) {
       const a = findNode(link.from), b = findNode(link.to);
       if (a < 0 || b < 0) { this.linkErrors.push(link); continue; }
       const len = haversine(net.nodes[2 * a], net.nodes[2 * a + 1], net.nodes[2 * b], net.nodes[2 * b + 1]);
       const wayIdx = net.ways.length;
+      if (link.ferry) {
+        net.ways.push({
+          id: -(wayIdx + 1), name: link.name || null, highway: 'ferry', correction: true,
+          ferry: { from: a, to: b, fromLabel: link.from.label, toLabel: link.to.label, opening_hours: link.opening_hours,
+            waitMinutes: link.waitMinutes ?? 0, crossingMinutes: link.crossingMinutes ?? 0 },
+        });
+        net.edges.push(a, b, Math.max(1, Math.round(len * 10)), FLAGS.FERRY, wayIdx);
+        continue;
+      }
+      if (link.type === 'elevator') {
+        // ascenseur absent d'OSM : un tronçon « ascenseur » entre ses deux niveaux
+        net.ways.push({ id: -(wayIdx + 1), name: link.name || null, highway: 'elevator', correction: true });
+        net.elevators[`w${wayIdx}`] = {
+          id: -(wayIdx + 1), way: true, osmRef: link.osmRef || null, name: link.name || null,
+          opening_hours: link.opening_hours || null, wheelchair: link.wheelchair || 'yes', level: link.level || null,
+        };
+        net.edges.push(a, b, Math.max(1, Math.round(len * 10)), FLAGS.ELEVATOR, wayIdx);
+        continue;
+      }
       net.ways.push({ id: -(wayIdx + 1), name: link.name || null, highway: link.highway || 'footway', correction: true });
       net.edges.push(a, b, Math.max(1, Math.round(len * 10)), 0, wayIdx);
     }
@@ -134,6 +157,12 @@ export class Router {
     const len = E[5 * e + 2] / 10;
     const f = E[5 * e + 3];
     if (f & FLAGS.EXCLUDED) return Infinity;
+    if (f & FLAGS.FERRY) {
+      if (!opt.ferries) return Infinity;
+      const fe = this.net.ways[E[5 * e + 4]].ferry;
+      if (opt.respectHours && isOpen(fe.opening_hours, opt.date) === false) return Infinity;
+      return (fe.waitMinutes + fe.crossingMinutes) * METERS_PER_MIN;
+    }
     if (opt.wheelchair) {
       if (f & (FLAGS.STEPS | FLAGS.ESCALATOR | FLAGS.WHEELCHAIR_NO)) return Infinity;
       if (opt.avoidSteep && (f & FLAGS.VERY_STEEP)) return Infinity;
@@ -381,7 +410,7 @@ export class Router {
     const points = [from, ...via, to].map((p) => this.resolve(p));
     const missing = points.findIndex((p) => !p);
     if (missing >= 0) return { ok: false, reason: 'unknown-point', leg: Math.max(0, missing - 1) };
-    const result = { ok: true, coords: [], distance: 0, elevators: [], warnings: new Set(), steps: [], legs: [], pathEdges: [] };
+    const result = { ok: true, coords: [], distance: 0, elevators: [], ferries: [], ferryMinutes: 0, warnings: new Set(), steps: [], legs: [], pathEdges: [] };
     for (let l = 0; l < points.length - 1; l++) {
       const a = points[l], b = points[l + 1];
       const src = this._pointCandidates(a, opt);
@@ -411,7 +440,7 @@ export class Router {
         (last.type === 'elevator' || (last.type === 'walk' && last.distance < 15))) return;
     const open = isOpen(info.opening_hours, opt.date);
     const lat = this.lat(node), lon = this.lon(node);
-    const osm = `${info.way ? 'way' : 'node'}/${info.id}`;
+    const osm = info.osmRef || `${info.way ? 'way' : 'node'}/${info.id}`;
     result.elevators.push({ key, osm, id: info.id, name: info.name, opening_hours: info.opening_hours, open, wheelchair: info.wheelchair, level: info.level, lat, lon });
     if (!info.opening_hours) result.warnings.add('elevator-hours-unknown');
     else if (open === null) result.warnings.add('elevator-hours-unparsed');
@@ -439,6 +468,25 @@ export class Router {
       const f = E[5 * e + 3];
       const way = this.net.ways[E[5 * e + 4]];
       dist += len;
+      if (f & FLAGS.FERRY) {
+        dist -= len; // la traversée ne compte pas dans la distance à parcourir
+        const fe = way.ferry;
+        const j = found.path[idx + 1];
+        const fwd = fe.from === i;
+        const open = isOpen(fe.opening_hours, opt.date);
+        const step = {
+          type: 'ferry', name: way.name, opening_hours: fe.opening_hours, open,
+          fromLabel: fwd ? fe.fromLabel : fe.toLabel, toLabel: fwd ? fe.toLabel : fe.fromLabel,
+          waitMinutes: fe.waitMinutes, crossingMinutes: fe.crossingMinutes,
+          lat: this.lat(i), lon: this.lon(i), coords: [[this.lat(i), this.lon(i)], [this.lat(j), this.lon(j)]],
+        };
+        result.steps.push(step);
+        result.ferries.push(step);
+        result.ferryMinutes += fe.waitMinutes + fe.crossingMinutes;
+        result.warnings.add('ferry');
+        if (open === null) result.warnings.add('ferry-hours-unparsed');
+        return;
+      }
       if (f & FLAGS.ELEVATOR) { addElevator(`w${E[5 * e + 4]}`, this.net.elevators[`w${E[5 * e + 4]}`] || { id: way.id, way: true }, i); return; }
       if (f & FLAGS.STEEP) result.warnings.add('steep');
       if (f & FLAGS.NO_SIDEWALK) result.warnings.add('no-sidewalk');

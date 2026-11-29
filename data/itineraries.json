@@ -82,8 +82,8 @@
     {
       "id": "place-du-palais",
       "name": {
-        "fr": "Place du Palais → Yacht Club",
-        "en": "Place du Palais → Yacht Club"
+        "fr": "Place du Palais → Yacht Club, par le bateau-bus",
+        "en": "Place du Palais → Yacht Club, by bus boat"
       },
       "from": {
         "lat": 43.73107,
@@ -93,6 +93,16 @@
           "en": "Place du Palais, Monaco-Ville"
         }
       },
+      "via": [
+        {
+          "lat": 43.7338321,
+          "lon": 7.4271733,
+          "label": {
+            "fr": "Bateau-bus, ponton du Quai Antoine Ier",
+            "en": "Bus boat, Quai Antoine Ier landing"
+          }
+        }
+      ],
       "to": "ycm"
     }
   ]

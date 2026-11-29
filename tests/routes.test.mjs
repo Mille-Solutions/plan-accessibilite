@@ -115,3 +115,27 @@ test('avenue d\'Ostende : ascenseur du parking de la Costa, puis CCAM - MH', () 
   assert.ok(res.ok);
   assert.deepEqual(res.elevators.map((e) => e.name), ['La Costa - Centre', 'CCAM - MH']);
 });
+
+test('le bateau-bus traverse le port pendant ses horaires, et le calcul fait le tour du port quand il ne circule pas', () => {
+  const from = { lat: 43.73383, lon: 7.42717 }; // ponton du Quai Antoine Ier
+  const day = router.route({ from, to: destinations.ycm, options: { date: MONDAY_10H } });
+  assert.ok(day.ok);
+  const ferry = day.steps.find((s) => s.type === 'ferry');
+  assert.ok(ferry, 'le bateau-bus devrait être emprunté à 10 h');
+  assert.equal(ferry.open, true);
+  assert.ok(day.ferryMinutes > 0);
+  assert.ok(day.warnings.includes('ferry'));
+  const night = router.route({ from, to: destinations.ycm, options: { date: new Date('2026-11-16T21:00:00') } });
+  assert.ok(night.ok);
+  assert.ok(!night.steps.some((s) => s.type === 'ferry'), 'pas de bateau-bus à 21 h');
+  assert.ok(night.distance > day.distance + 500);
+});
+
+test('depuis la place du Palais : ascenseurs du parking des Pêcheurs et de la digue, puis bateau-bus', () => {
+  const it = itineraries.find((x) => x.id === 'place-du-palais');
+  const res = router.route({ from: it.from, via: it.via || [], to: destinations[it.to], options: { date: MONDAY_10H } });
+  assert.ok(res.ok);
+  const names = res.steps.filter((s) => s.type !== 'walk').map((s) => `${s.type}:${s.name}`);
+  assert.deepEqual(names, ['elevator:Parking des Pêcheurs', 'elevator:Digue (WC)', 'ferry:Bateau-bus', 'elevator:CCAM - MH']);
+  assert.ok(res.distance < 2000, `distance à pied inattendue : ${res.distance} m`);
+});

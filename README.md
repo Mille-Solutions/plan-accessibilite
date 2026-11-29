@@ -52,7 +52,8 @@ avec des contrastes d'au moins 4,5:1.
   - peut afficher en comparaison le trajet piéton le plus court (avec escaliers).
 - **Trajets de référence** (cas de test) : Bd de Belgique par la gare (ascenseur Sainte-Dévote / Belgique,
   galerie Sainte-Dévote, sortie Port Hercule), Adagio Beausoleil,
-  Odalys Beausoleil, place du Palais → Yacht Club.
+  Odalys Beausoleil → Yacht Club, et place du Palais → Yacht Club par les ascenseurs
+  du parking des Pêcheurs et de la digue, puis le bateau-bus.
 - **Mon trajet** : départ / arrivée posés sur la carte (ou « Ma position »), marqueurs déplaçables.
 - **OpenRouteService (optionnel)** : avec une clé API gratuite, comparaison avec leur profil « wheelchair ».
 
@@ -87,6 +88,9 @@ Pour une autre destination, l'ajouter dans `destinations` et y faire référence
 par le Quai Louis II, réservé au personnel ; le public entre par le haut, via l'ascenseur « CCAM - MH ».
 `addLinks` ajoute les liaisons qui existent sur place mais manquent dans OSM (ex. la galerie entre les ascenseurs
 « Louis II / CCAM » et « CCAM - MH »).
+`ferries` ajoute les traversées en bateau accessibles en fauteuil (le bateau-bus du port Hercule, entre le
+Quai Antoine Ier et le Quai des États-Unis) : horaires `opening_hours`, attente moyenne `waitMinutes` et durée
+de traversée `crossingMinutes`, comptées dans la durée du trajet mais pas dans la distance.
 Ces corrections s'appliquent au chargement de la carte, sans relancer la collecte OSM.
 
 ## Mettre à jour les données OpenStreetMap

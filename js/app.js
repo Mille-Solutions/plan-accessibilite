@@ -1,8 +1,8 @@
 // Application principale : carte Leaflet, couches PMR, itinéraires.
 /* global L */
-import { Router } from './router.js?v=202611171908';
-import { isOpen } from './hours.js?v=202611171908';
-import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202611171908';
+import { Router } from './router.js?v=202611291200';
+import { isOpen } from './hours.js?v=202611291200';
+import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202611291200';
 
 const CENTER = [43.7395, 7.4235];
 const WHEELCHAIR_SPEED = 55; // m/min (≈ 3,3 km/h, prudent en terrain urbain)
@@ -468,7 +468,7 @@ function calculate() {
 
 /** Étapes remarquables du trajet (ascenseurs, entrées de gare), numérotées dans l'ordre. */
 function routeStops(res) {
-  return res.steps.filter((s) => (s.type === 'elevator' || s.type === 'entrance') && s.lat !== undefined);
+  return res.steps.filter((s) => (s.type === 'elevator' || s.type === 'entrance' || s.type === 'ferry') && s.lat !== undefined);
 }
 
 /** Regroupe les étapes consécutives distantes de moins de 25 m (ex. entrée de gare + ascenseur). */
@@ -483,9 +483,12 @@ function groupStops(stops) {
   return groups;
 }
 
+// pastille du bateau-bus sur la carte (ce n'est pas une couche de points d'intérêt)
+const FERRY_ICON = { hex: '#0a1f3c', glyph: '⛴' };
+
 function stopIcon(group) {
   const html = group.map(({ stop, n }) => {
-    const cat = CATEGORIES.find((c) => c.id === stop.type);
+    const cat = stop.type === 'ferry' ? FERRY_ICON : CATEGORIES.find((c) => c.id === stop.type);
     return `<span class="route-stop"><span class="poi-icon" style="background:${cat.hex}" aria-hidden="true">${cat.glyph}</span><span class="route-stop-num">${n}</span></span>`;
   }).join('');
   const w = 44 * group.length;
@@ -553,6 +556,9 @@ document.addEventListener('keydown', (e) => {
 function stepText(s) {
   const quote = (n) => (getLang() === 'fr' ? ` «\u00a0${n}\u00a0»` : ` “${n}”`);
   if (s.type === 'entrance') return `${t('stationEntrance')}${s.name ? quote(s.name) : ''}`;
+  if (s.type === 'ferry') {
+    return t('takeFerry', { name: (s.name || '').toLowerCase(), from: loc(s.fromLabel), to: loc(s.toLabel), n: s.crossingMinutes });
+  }
   if (s.type === 'elevator') {
     const name = s.name ? quote(s.name) : '';
     return `${t('takeElevator')}${name}`;
@@ -570,7 +576,7 @@ function renderResult(res, walk) {
     box.innerHTML = `${levels}<p class="error">${esc(msg)}</p>${res.reason === 'no-path' && $('opt-hours').checked ? `<p class="hint">${esc(t('noPathHours'))}</p>` : ''}`;
     return;
   }
-  const minutes = Math.max(1, Math.round(res.distance / WHEELCHAIR_SPEED + res.elevators.length * ELEVATOR_TIME));
+  const minutes = Math.max(1, Math.round(res.distance / WHEELCHAIR_SPEED + res.elevators.length * ELEVATOR_TIME + (res.ferryMinutes || 0)));
   const elev = res.elevators.length
     ? `<ul class="step-list">${res.elevators.map((e) => {
       const cls = e.open === true ? 'open' : e.open === false ? 'closed' : 'unknown';
@@ -585,7 +591,7 @@ function renderResult(res, walk) {
     const k = stops.indexOf(s);
     const num = k >= 0 ? `<span class="route-stop-num inline" aria-hidden="true">${k + 1}</span>` : '';
     const pics = s.osm ? galleryHtml(photosFor(s.osm), s.name, 'gallery gallery-small') : '';
-    const cls = s.type === 'elevator' ? 'elev' : s.type === 'entrance' ? 'entr' : '';
+    const cls = s.type === 'elevator' ? 'elev' : s.type === 'entrance' ? 'entr' : s.type === 'ferry' ? 'ferry' : '';
     // ligne en flex centrée : pastille bleue (::before), pastille jaune éventuelle, puis le texte
     return `<li class="${cls}" data-step="${i}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(stepText(s))} – ${esc(t('showStep'))}">${num}<span class="step-body">${esc(stepText(s))}${pics}</span></li>`;
   }).join('');
@@ -638,7 +644,7 @@ function fmtDateTime(d) {
 function buildPrintSheet(res) {
   const trip = state.itineraries.itineraries.find((x) => x.id === state.activeTrip);
   const opt = options();
-  const minutes = Math.max(1, Math.round(res.distance / WHEELCHAIR_SPEED + res.elevators.length * ELEVATOR_TIME));
+  const minutes = Math.max(1, Math.round(res.distance / WHEELCHAIR_SPEED + res.elevators.length * ELEVATOR_TIME + (res.ferryMinutes || 0)));
   const optionText = [t('printStepFree'), opt.avoidSteep ? t('avoidSteep') : null, opt.respectHours ? t('respectHours') : null]
     .filter(Boolean).join(' · ');
   $('print-head').innerHTML = `
@@ -662,6 +668,9 @@ function buildPrintSheet(res) {
     if (s.type === 'elevator') {
       const lab = s.open === true ? t('open') : s.open === false ? t('closed') : t('hoursUnknown');
       extra = `<div class="print-step-info">${s.level ? `${esc(t('level'))} ${esc(s.level)} · ` : ''}${esc(t('hours'))} : ${esc(s.opening_hours || lab)}</div>`;
+    }
+    if (s.type === 'ferry') {
+      extra = `<div class="print-step-info">${esc(t('ferryInfo'))} · ${esc(t('hours'))} : ${esc(s.opening_hours || t('hoursUnknown'))}</div>`;
     }
     const pics = s.osm ? photosFor(s.osm).slice(0, 2) : [];
     const picHtml = pics.length

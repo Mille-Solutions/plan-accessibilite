@@ -22,6 +22,7 @@ export const FLAGS = {
   ROUGH: 512,       // revêtement difficile (pavés, gravier…)
   WHEELCHAIR_LIMITED: 1024,
   EXCLUDED: 2048,   // fermé au public d'après data/corrections.json (appliqué au chargement)
+  FERRY: 4096,      // traversée en bateau (data/corrections.json → ferries), ajoutée au chargement
 };
 
 const ROAD_TYPES = new Set([
