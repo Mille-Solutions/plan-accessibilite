@@ -78,6 +78,22 @@
         }
       },
       "to": "ycm"
+    },
+    {
+      "id": "place-du-palais",
+      "name": {
+        "fr": "Place du Palais → Yacht Club",
+        "en": "Place du Palais → Yacht Club"
+      },
+      "from": {
+        "lat": 43.73107,
+        "lon": 7.42102,
+        "label": {
+          "fr": "Place du Palais, Monaco-Ville",
+          "en": "Place du Palais, Monaco-Ville"
+        }
+      },
+      "to": "ycm"
     }
   ]
 }
