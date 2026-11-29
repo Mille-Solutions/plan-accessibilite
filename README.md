@@ -73,6 +73,9 @@ Reporté à plus tard (cf. plan) : signalement d'ascenseur en panne, PWA hors li
 }
 ```
 
+Le sens retour (« Depuis le Yacht Club ») parcourt les mêmes points de passage dans l'ordre inverse ;
+`nameReverse` (facultatif) donne le nom affiché dans ce sens.
+
 `via` est facultatif : un point de passage est soit des coordonnées `{lat, lon}`, soit un ascenseur OSM
 `{elevator: <id du nœud>}`, soit une entrée de gare OSM `{entrance: <id du nœud>}` (l'id figure dans le
 lien OSM de la fiche). Entrées de la gare Monaco-Monte-Carlo : Saint Dévote / Belgique `6509083173`,

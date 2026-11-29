@@ -1,5 +1,5 @@
 {
-  "_comment": "Pour ajouter un trajet : copier un bloc de 'itineraries', changer id/name/from (et via si besoin). Un point de passage peut être des coordonnées {lat, lon}, un ascenseur OSM {elevator: <id du nœud>} ou une entrée de gare OSM {entrance: <id du nœud>}. Le bouton « Copier pour itineraries.json » de l'application génère ce bloc depuis un trajet tracé sur la carte. Une destination peut préciser \"snapWays\" (identifiants de voies OSM) pour imposer la voie d'arrivée quand plusieurs niveaux se superposent.",
+  "_comment": "Pour ajouter un trajet : copier un bloc de 'itineraries', changer id/name/from (et via si besoin). Un point de passage peut être des coordonnées {lat, lon}, un ascenseur OSM {elevator: <id du nœud>} ou une entrée de gare OSM {entrance: <id du nœud>}. \"nameReverse\" (facultatif) : nom affiché dans le sens retour (« Depuis le Yacht Club »). Le bouton « Copier pour itineraries.json » de l'application génère ce bloc depuis un trajet tracé sur la carte. Une destination peut préciser \"snapWays\" (identifiants de voies OSM) pour imposer la voie d'arrivée quand plusieurs niveaux se superposent.",
   "destinations": {
     "ycm": {
       "name": {
@@ -20,6 +20,10 @@
       "name": {
         "fr": "Bd de Belgique → Yacht Club, par la gare (galerie Sainte-Dévote)",
         "en": "Bd de Belgique → Yacht Club, through the station (Sainte-Dévote gallery)"
+      },
+      "nameReverse": {
+        "fr": "Yacht Club → Bd de Belgique, par la gare (galerie Sainte-Dévote)",
+        "en": "Yacht Club → Bd de Belgique, through the station (Sainte-Dévote gallery)"
       },
       "from": {
         "lat": 43.73685,
@@ -53,6 +57,10 @@
         "fr": "Adagio Beausoleil → Yacht Club",
         "en": "Adagio Beausoleil → Yacht Club"
       },
+      "nameReverse": {
+        "fr": "Yacht Club → Adagio Beausoleil",
+        "en": "Yacht Club → Adagio Beausoleil"
+      },
       "from": {
         "lat": 43.74269,
         "lon": 7.42564,
@@ -69,6 +77,10 @@
         "fr": "Odalys Beausoleil → Yacht Club",
         "en": "Odalys Beausoleil → Yacht Club"
       },
+      "nameReverse": {
+        "fr": "Yacht Club → Odalys Beausoleil",
+        "en": "Yacht Club → Odalys Beausoleil"
+      },
       "from": {
         "lat": 43.74528,
         "lon": 7.42824,
@@ -84,6 +96,10 @@
       "name": {
         "fr": "Place du Palais → Yacht Club, par le bateau-bus",
         "en": "Place du Palais → Yacht Club, by bus boat"
+      },
+      "nameReverse": {
+        "fr": "Yacht Club → Place du Palais, par le bateau-bus",
+        "en": "Yacht Club → Place du Palais, by bus boat"
       },
       "from": {
         "lat": 43.73107,

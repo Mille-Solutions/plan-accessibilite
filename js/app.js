@@ -1,8 +1,8 @@
 // Application principale : carte Leaflet, couches PMR, itinéraires.
 /* global L */
-import { Router } from './router.js?v=202611291300';
-import { isOpen } from './hours.js?v=202611291300';
-import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202611291300';
+import { Router } from './router.js?v=202611291500';
+import { isOpen } from './hours.js?v=202611291500';
+import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202611291500';
 
 const CENTER = [43.7395, 7.4235];
 const WHEELCHAIR_SPEED = 55; // m/min (≈ 3,3 km/h, prudent en terrain urbain)
@@ -29,6 +29,7 @@ const state = {
   to: null,
   via: [],
   activeTrip: null, // id du trajet de référence sélectionné
+  reversed: false,  // trajets de référence parcourus dans le sens retour (depuis la destination)
   picking: null,    // 'from' | 'to' | null
   lastResult: null,
   activeStep: null,    // index de l'étape mise en évidence sur la carte
@@ -308,16 +309,27 @@ function destinationPoint(key) {
   return d ? { lat: d.lat, lon: d.lon, label: d.name, snapWays: d.snapWays } : null;
 }
 
+/** Nom affiché d'un trajet de référence, selon le sens choisi (aller vers la destination, ou retour). */
+function tripName(it) {
+  if (!state.reversed) return loc(it.name);
+  if (it.nameReverse) return loc(it.nameReverse);
+  const dest = typeof it.to === 'string' ? state.itineraries.destinations[it.to]?.name : it.to.label;
+  return `${loc(dest)} → ${loc(it.from.label)}`;
+}
+
 function renderTrips() {
   const list = $('trip-list');
   list.innerHTML = '';
+  $('trips-title').textContent = t(state.reversed ? 'referenceTripsBack' : 'referenceTrips');
+  $('dir-to').setAttribute('aria-pressed', String(!state.reversed));
+  $('dir-from').setAttribute('aria-pressed', String(state.reversed));
   if (!state.itineraries) return;
   state.itineraries.itineraries.forEach((it, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'trip-btn';
     btn.setAttribute('aria-pressed', String(state.activeTrip === it.id));
-    btn.innerHTML = `<span class="trip-num" aria-hidden="true">${i + 1}</span><span>${esc(loc(it.name))}</span>`;
+    btn.innerHTML = `<span class="trip-num" aria-hidden="true">${i + 1}</span><span>${esc(tripName(it))}</span>`;
     btn.addEventListener('click', () => selectTrip(it));
     list.appendChild(btn);
   });
@@ -325,12 +337,42 @@ function renderTrips() {
 
 function selectTrip(it) {
   state.activeTrip = it.id;
-  state.from = { ...it.from };
-  state.via = (it.via || []).map((v) => ({ ...v }));
-  state.to = typeof it.to === 'string' ? destinationPoint(it.to) : { ...it.to };
+  const from = { ...it.from };
+  const to = typeof it.to === 'string' ? destinationPoint(it.to) : { ...it.to };
+  const via = (it.via || []).map((v) => ({ ...v }));
+  // sens retour : mêmes points de passage, dans l'ordre inverse
+  state.from = state.reversed ? to : from;
+  state.to = state.reversed ? from : to;
+  state.via = state.reversed ? via.reverse() : via;
   renderTrips();
   renderEndpoints();
   calculate();
+}
+
+/** Choisit le sens des trajets de référence ; recalcule le trajet sélectionné dans ce sens. */
+function setDirection(reversed) {
+  if (state.reversed === reversed) return;
+  state.reversed = reversed;
+  const trip = state.itineraries?.itineraries.find((x) => x.id === state.activeTrip);
+  if (trip) selectTrip(trip);
+  else renderTrips();
+}
+
+/** Échange départ et arrivée (et inverse l'ordre des points de passage). */
+function swapEndpoints() {
+  if (!state.from && !state.to) return;
+  [state.from, state.to] = [state.to, state.from];
+  state.via.reverse();
+  if (state.activeTrip) state.reversed = !state.reversed;
+  renderTrips();
+  renderEndpoints();
+  if (state.from && state.to) calculate();
+  else {
+    routeLayer.clearLayers();
+    document.getElementById('map').classList.remove('has-route');
+    $('result').innerHTML = '';
+    state.lastResult = null;
+  }
 }
 
 // ---------------------------------------------------------------- Départ / arrivée
@@ -618,8 +660,10 @@ function renderResult(res, walk) {
 function tripUrl() {
   const url = new URL(location.pathname, location.origin);
   const r5 = (x) => x.toFixed(5);
-  if (state.activeTrip) url.searchParams.set('trajet', state.activeTrip);
-  else {
+  if (state.activeTrip) {
+    url.searchParams.set('trajet', state.activeTrip);
+    if (state.reversed) url.searchParams.set('sens', 'retour');
+  } else {
     url.searchParams.set('de', `${r5(state.from.lat)},${r5(state.from.lon)}`);
     url.searchParams.set('a', `${r5(state.to.lat)},${r5(state.to.lon)}`);
     if (state.from.street) url.searchParams.set('rd', state.from.street);
@@ -649,7 +693,7 @@ function buildPrintSheet(res) {
     .filter(Boolean).join(' · ');
   $('print-head').innerHTML = `
     <p class="print-eyebrow">${esc(t('eventName'))} · ${esc(t('title'))}</p>
-    <h1>${esc(trip ? loc(trip.name) : t('customTrip'))}</h1>
+    <h1>${esc(trip ? tripName(trip) : t('customTrip'))}</h1>
     <p class="print-route"><span class="pin pin-a">A</span> ${esc(pointLabel(state.from))}
       <span aria-hidden="true">→</span> <span class="pin pin-b">B</span> ${esc(pointLabel(state.to))}</p>
     <div class="print-summary">
@@ -747,7 +791,7 @@ function copyItinerary() {
 }
 
 function clearRoute() {
-  state.from = null; state.to = destinationPoint('ycm'); state.via = []; state.activeTrip = null;
+  state.from = null; state.to = destinationPoint('ycm'); state.via = []; state.activeTrip = null; state.reversed = false;
   routeLayer.clearLayers();
   document.getElementById('map').classList.remove('has-route');
   $('result').innerHTML = '';
@@ -837,6 +881,9 @@ function bindUi() {
   $('pick-to').addEventListener('click', () => startPicking('to'));
   $('calc-btn').addEventListener('click', calculate);
   $('clear-btn').addEventListener('click', clearRoute);
+  $('swap-btn').addEventListener('click', swapEndpoints);
+  $('dir-to').addEventListener('click', () => setDirection(false));
+  $('dir-from').addEventListener('click', () => setDirection(true));
   $('ors-btn').addEventListener('click', compareOrs);
   ['opt-steep', 'opt-hours', 'opt-date', 'opt-walk'].forEach((id) => $(id).addEventListener('change', () => { if (state.lastResult) calculate(); }));
   $('opt-date').value = localDateTimeValue(new Date());
@@ -889,7 +936,7 @@ async function loadJson(url) {
 function openFromUrl() {
   const q = new URLSearchParams(location.search);
   const trip = state.itineraries.itineraries.find((x) => x.id === q.get('trajet'));
-  if (trip) { selectTrip(trip); return; }
+  if (trip) { state.reversed = q.get('sens') === 'retour'; selectTrip(trip); return; }
   const parse = (v) => {
     const m = (v || '').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
     return m ? { lat: Number(m[1]), lon: Number(m[2]) } : null;

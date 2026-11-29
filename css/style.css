@@ -138,6 +138,16 @@ body {
 .actions .btn-primary { flex: 1; }
 
 /* Trajets de référence */
+.direction-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+.direction-switch .btn {
+  /* libellé sur deux lignes si besoin : le bouton suit la hauteur du texte, même quand la police arrive après l'affichage */
+  display: flex; align-items: center; justify-content: center; height: auto; min-width: 0;
+  white-space: normal; text-align: center; overflow-wrap: anywhere;
+  text-transform: none; letter-spacing: 0; font: 600 14px/1.25 var(--font-text);
+}
+.direction-switch .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--selected-bg); box-shadow: inset 0 0 0 2px var(--accent); }
+.endpoint-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.endpoint-tools .swap-btn { padding-left: 0; }
 .trip-list { display: grid; gap: 8px; }
 .trip-btn {
   text-align: left; display: flex; gap: 12px; align-items: center;

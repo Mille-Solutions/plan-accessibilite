@@ -139,3 +139,15 @@ test('depuis la place du Palais : ascenseurs du parking des Pêcheurs et de la d
   assert.deepEqual(names, ['elevator:Parking des Pêcheurs', 'elevator:Digue (WC)', 'ferry:Bateau-bus', 'elevator:CCAM - MH']);
   assert.ok(res.distance < 2000, `distance à pied inattendue : ${res.distance} m`);
 });
+
+for (const it of itineraries) {
+  test(`trajet de référence, sens retour « ${it.nameReverse?.fr ?? it.name.fr} »`, () => {
+    const res = router.route({ from: destinations[it.to], via: [...(it.via || [])].reverse(), to: it.from, options: { date: MONDAY_10H } });
+    assert.ok(res.ok, `aucun itinéraire (${res.reason}, étape ${res.leg})`);
+    for (const e of res.pathEdges) {
+      const f = network.edges[5 * e + 3];
+      assert.equal(f & (FLAGS.STEPS | FLAGS.ESCALATOR | FLAGS.WHEELCHAIR_NO), 0, 'le trajet emprunte des escaliers');
+    }
+    console.log(`  ${it.id} (retour): ${res.distance} m, ${res.elevators.length} ascenseur(s)`);
+  });
+}
