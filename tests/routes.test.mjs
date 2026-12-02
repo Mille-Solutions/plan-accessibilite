@@ -52,13 +52,17 @@ test('les entrées accessibles de la gare sont reliées à la sortie Port Hercul
   }
 });
 
-test('le trajet 2 prend l\'ascenseur du marché, puis l\'ascenseur « Yacht Club » pour descendre au quai', () => {
+test('le trajet Adagio Palais Joséphine prend l\'ascenseur du marché, puis l\'ascenseur « Yacht Club » pour descendre au quai', () => {
   const it = itineraries.find((x) => x.id === 'adagio');
   for (const [from, to] of [[it.from, destinations[it.to]], [destinations[it.to], it.from]]) {
     const res = router.route({ from, to, options: { date: MONDAY_10H } });
     assert.ok(res.ok);
     assert.ok(res.elevators.some((e) => e.name === 'Marché de Monte-Carlo / Avenue Saint-Charles'), 'ascenseur du marché absent');
   }
+});
+
+test('les trajets de référence sont dans l\'ordre affiché, avec l\'Adagio Monte Cristo en 2e position', () => {
+  assert.deepEqual(itineraries.map((x) => x.id), ['belgique-gare', 'adagio-monte-cristo', 'adagio', 'odalys', 'place-du-palais']);
 });
 
 test('sans contrainte fauteuil, le trajet peut être plus court (escaliers autorisés)', () => {

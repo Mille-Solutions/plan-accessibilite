@@ -51,7 +51,8 @@ avec des contrastes d'au moins 4,5:1.
   - affiche distance, durée estimée, ascenseurs empruntés, points d'attention et feuille de route ;
   - peut afficher en comparaison le trajet piéton le plus court (avec escaliers).
 - **Trajets de référence** (cas de test) : Bd de Belgique par la gare (ascenseur Sainte-Dévote / Belgique,
-  galerie Sainte-Dévote, sortie Port Hercule), Adagio Palais Joséphine, à Beausoleil (à ne pas confondre avec l'Adagio Monte Cristo ; par l'ascenseur du marché de
+  galerie Sainte-Dévote, sortie Port Hercule), Adagio Monte Cristo, à Beausoleil (par l'ascenseur du
+  parking de la Costa), Adagio Palais Joséphine, à Beausoleil (à ne pas confondre avec l'Adagio Monte Cristo ; par l'ascenseur du marché de
   Monte-Carlo, avenue Saint-Charles, puis l'ascenseur « Yacht Club » pour descendre au quai), Odalys Beausoleil → Yacht Club, et place du Palais → Yacht Club
   par les ascenseurs du parking des Pêcheurs et de la digue, puis le bateau-bus.
 - **Mon trajet** : départ / arrivée posés sur la carte (ou « Ma position »), marqueurs déplaçables.
@@ -174,7 +175,7 @@ node --test tests/
 ```
 
 Vérifie l'import des photos (lecture GPS, nettoyage des métadonnées, redressement, rapprochement), que les trajets de référence existent, n'empruntent aucun escalier, que le trajet 1 passe bien
-par les deux ascenseurs de la gare, que l'arrivée se fait sur le Quai Louis II entre IQOS et le ponton, que le trajet 2 prend l'ascenseur du marché de Monte-Carlo et l'ascenseur « Yacht Club » dans les deux sens, et l'interprétation des horaires d'ouverture.
+par les deux ascenseurs de la gare, que l'arrivée se fait sur le Quai Louis II entre IQOS et le ponton, que le trajet Adagio Palais Joséphine prend l'ascenseur du marché de Monte-Carlo et l'ascenseur « Yacht Club » dans les deux sens, et l'interprétation des horaires d'ouverture.
 
 ## Limites connues
 

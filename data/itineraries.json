@@ -52,6 +52,29 @@
       "to": "ycm"
     },
     {
+      "id": "adagio-monte-cristo",
+      "name": {
+        "fr": "Adagio Monte Cristo → Yacht Club",
+        "en": "Adagio Monte Cristo → Yacht Club"
+      },
+      "nameReverse": {
+        "fr": "Yacht Club → Adagio Monte Cristo",
+        "en": "Yacht Club → Adagio Monte Cristo"
+      },
+      "from": {
+        "lat": 43.739364,
+        "lon": 7.419569,
+        "snapWays": [
+          164338237
+        ],
+        "label": {
+          "fr": "Aparthotel Adagio Monte Cristo, 2A rue des Martyrs de la Résistance, Beausoleil",
+          "en": "Adagio Monte Cristo Aparthotel, 2A rue des Martyrs de la Résistance, Beausoleil"
+        }
+      },
+      "to": "ycm"
+    },
+    {
       "id": "adagio",
       "name": {
         "fr": "Adagio Palais Joséphine → Yacht Club",
