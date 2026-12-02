@@ -51,9 +51,9 @@ avec des contrastes d'au moins 4,5:1.
   - affiche distance, durée estimée, ascenseurs empruntés, points d'attention et feuille de route ;
   - peut afficher en comparaison le trajet piéton le plus court (avec escaliers).
 - **Trajets de référence** (cas de test) : Bd de Belgique par la gare (ascenseur Sainte-Dévote / Belgique,
-  galerie Sainte-Dévote, sortie Port Hercule), Adagio Beausoleil,
-  Odalys Beausoleil → Yacht Club, et place du Palais → Yacht Club par les ascenseurs
-  du parking des Pêcheurs et de la digue, puis le bateau-bus.
+  galerie Sainte-Dévote, sortie Port Hercule), Adagio Beausoleil (par l'ascenseur du marché de
+  Monte-Carlo, avenue Saint-Charles), Odalys Beausoleil → Yacht Club, et place du Palais → Yacht Club
+  par les ascenseurs du parking des Pêcheurs et de la digue, puis le bateau-bus.
 - **Mon trajet** : départ / arrivée posés sur la carte (ou « Ma position »), marqueurs déplaçables.
 - **OpenRouteService (optionnel)** : avec une clé API gratuite, comparaison avec leur profil « wheelchair ».
 
@@ -90,7 +90,14 @@ Pour une autre destination, l'ajouter dans `destinations` et y faire référence
 (accès réservé, passage impraticable), avec la raison et la date du constat. Exemple : l'accès au Yacht Club
 par le Quai Louis II, réservé au personnel ; le public entre par le haut, via l'ascenseur « CCAM - MH ».
 `addLinks` ajoute les liaisons qui existent sur place mais manquent dans OSM (ex. la galerie entre les ascenseurs
-« Louis II / CCAM » et « CCAM - MH »).
+« Louis II / CCAM » et « CCAM - MH »). Une liaison `"type": "elevator"` ajoute un ascenseur absent d'OSM ou
+qu'OSM ne relie pas au réseau sans marches : celui du marché de Monte-Carlo, à côté de l'escalator entre
+l'avenue Saint-Charles piétonne et l'avenue Saint-Charles en contrebas ; ceux du parking des Pêcheurs ;
+celui de la digue (WC). Champs facultatifs d'un ascenseur :
+`note` (`{"fr": "…", "en": "…"}`), affichée sous l'étape et dans la fiche (ex. « plusieurs ascenseurs à
+prendre à la suite » aux Pêcheurs) ; `penalty`, coût de l'ascenseur pour le calcul en mètres équivalents
+(80 par défaut), abaissé à 40 pour l'ascenseur du marché afin que le calcul le préfère au détour d'environ
+85 m par le bout de l'avenue piétonne.
 `ferries` ajoute les traversées en bateau accessibles en fauteuil (le bateau-bus du port Hercule, entre le
 Quai Antoine Ier et le Quai des États-Unis) : horaires `opening_hours`, attente moyenne `waitMinutes` et durée
 de traversée `crossingMinutes`, comptées dans la durée du trajet mais pas dans la distance.
@@ -164,7 +171,7 @@ node --test tests/
 ```
 
 Vérifie l'import des photos (lecture GPS, nettoyage des métadonnées, redressement, rapprochement), que les trajets de référence existent, n'empruntent aucun escalier, que le trajet 1 passe bien
-par les deux ascenseurs de la gare, et l'interprétation des horaires d'ouverture.
+par les deux ascenseurs de la gare, que le trajet 2 prend l'ascenseur du marché de Monte-Carlo dans les deux sens, et l'interprétation des horaires d'ouverture.
 
 ## Limites connues
 
