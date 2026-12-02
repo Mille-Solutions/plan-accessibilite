@@ -54,6 +54,15 @@ test('les entrées accessibles de la gare sont reliées à la sortie Port Hercul
   }
 });
 
+test('le trajet 2 descend de l\'avenue Saint-Charles piétonne par l\'ascenseur du marché, sans détour', () => {
+  const it = itineraries.find((x) => x.id === 'adagio');
+  for (const [from, to] of [[it.from, destinations[it.to]], [destinations[it.to], it.from]]) {
+    const res = router.route({ from, to, options: { date: MONDAY_10H } });
+    assert.ok(res.ok);
+    assert.ok(res.elevators.some((e) => e.name === 'Marché de Monte-Carlo / Avenue Saint-Charles'), 'ascenseur du marché absent');
+  }
+});
+
 test('sans contrainte fauteuil, le trajet peut être plus court (escaliers autorisés)', () => {
   const it = itineraries.find((x) => x.id === 'adagio');
   const pmr = router.route({ from: it.from, to: destinations.ycm });

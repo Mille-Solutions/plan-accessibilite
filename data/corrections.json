@@ -78,6 +78,24 @@
     },
     {
       "type": "elevator",
+      "name": "Marché de Monte-Carlo / Avenue Saint-Charles",
+      "penalty": 40,
+      "_penalty": "coût en mètres équivalents (80 par défaut pour un ascenseur) : abaissé pour que le calcul préfère cet ascenseur au détour d'environ 85 m par le bout de l'avenue piétonne",
+      "from": {
+        "lat": 43.7423368,
+        "lon": 7.4268116,
+        "_osm": "haut : avenue Saint-Charles piétonne, côté marché (way/61121485, node/764646122)"
+      },
+      "to": {
+        "lat": 43.7421827,
+        "lon": 7.4270643,
+        "_osm": "bas : trottoir de l'avenue Saint-Charles (way/1357129787, node/12560730603)"
+      },
+      "reason": "Ascenseur public à côté de l'escalator (way/61121484) qui relie l'avenue Saint-Charles piétonne, au marché de Monte-Carlo, au trottoir de l'avenue Saint-Charles en contrebas. Absent d'OpenStreetMap : sans lui, le trajet sans marches fait un détour.",
+      "date": "2026-12-02"
+    },
+    {
+      "type": "elevator",
       "name": "Digue (WC)",
       "osmRef": "node/3775589690",
       "from": {

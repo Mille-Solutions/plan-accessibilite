@@ -1,8 +1,8 @@
 // Calcul d'itinéraire PMR côté client (Dijkstra) sur le graphe produit par network-builder.js.
 // Module ES sans dépendance, utilisé par l'application et par les tests Node.
 
-import { FLAGS, haversine } from './network-builder.js?v=202612021000';
-import { isOpen } from './hours.js?v=202612021000';
+import { FLAGS, haversine } from './network-builder.js?v=202612021200';
+import { isOpen } from './hours.js?v=202612021200';
 
 const DEFAULTS = {
   wheelchair: true,     // exclut escaliers, escalators, wheelchair=no, obstacles
@@ -136,6 +136,7 @@ export class Router {
           id: -(wayIdx + 1), way: true, osmRef: link.osmRef || null, name: link.name || null,
           opening_hours: link.opening_hours || null, wheelchair: link.wheelchair || 'yes', level: link.level || null,
           note: link.note || null,
+          penalty: link.penalty ?? null,
         };
         net.edges.push(a, b, Math.max(1, Math.round(len * 10)), FLAGS.ELEVATOR, wayIdx);
         continue;
@@ -170,11 +171,10 @@ export class Router {
     }
     let c = len;
     if (f & FLAGS.ELEVATOR) {
-      if (opt.respectHours) {
-        const info = this.net.elevators[`w${E[5 * e + 4]}`];
-        if (info && isOpen(info.opening_hours, opt.date) === false) return Infinity;
-      }
-      return c + opt.elevatorPenalty;
+      const info = this.net.elevators[`w${E[5 * e + 4]}`];
+      if (opt.respectHours && info && isOpen(info.opening_hours, opt.date) === false) return Infinity;
+      // une correction peut fixer son propre coût (ascenseur court, sur le chemin direct)
+      return c + (info?.penalty ?? opt.elevatorPenalty);
     }
     if (opt.wheelchair) {
       if (opt.avoidSteep && (f & FLAGS.STEEP)) c *= 2.5;
