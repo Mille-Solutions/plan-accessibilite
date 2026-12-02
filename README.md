@@ -91,6 +91,10 @@ Pour une autre destination, l'ajouter dans `destinations` et y faire référence
 (accès réservé, passage impraticable), avec la raison et la date du constat. Exemple : l'allée de service
 privée entre l'avenue d'Ostende et le boulevard Louis II.
 
+`stepsWays` liste les voies qui comportent des marches qu'OSM ne signale pas : le calcul les traite comme
+des escaliers et la carte les affiche dans la couche Escaliers (ex. le passage de la Porte Rouge, entre le
+boulevard de Suisse et l'avenue de la Costa).
+
 Les trajets vers le Yacht Club arrivent sur le **Quai Louis II**, accessible au public, entre la boutique
 IQOS et le ponton (destination `ycm` de [`data/itineraries.json`](data/itineraries.json)).
 `addLinks` ajoute les liaisons qui existent sur place mais manquent dans OSM (ex. la galerie entre les ascenseurs

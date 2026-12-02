@@ -1,8 +1,8 @@
 // Calcul d'itinéraire PMR côté client (Dijkstra) sur le graphe produit par network-builder.js.
 // Module ES sans dépendance, utilisé par l'application et par les tests Node.
 
-import { FLAGS, haversine } from './network-builder.js?v=202612022200';
-import { isOpen } from './hours.js?v=202612022200';
+import { FLAGS, haversine } from './network-builder.js?v=202612022330';
+import { isOpen } from './hours.js?v=202612022330';
 
 const DEFAULTS = {
   wheelchair: true,     // exclut escaliers, escalators, wheelchair=no, obstacles
@@ -68,9 +68,13 @@ export class Router {
     }
     if (corrections?.ferries?.length) this._addLinks(corrections.ferries.map((f) => ({ ...f, ferry: true })));
     const excluded = new Set((corrections?.excludeWays || []).map((x) => Number(String(x.osm ?? x).replace('way/', ''))));
-    if (excluded.size) {
+    // voies avec des marches que OSM ne signale pas : traitées comme des escaliers
+    const stepped = new Set((corrections?.stepsWays || []).map((x) => Number(String(x.osm ?? x).replace('way/', ''))));
+    if (excluded.size || stepped.size) {
       for (let e = 0; e < network.edges.length / 5; e++) {
-        if (excluded.has(network.ways[network.edges[5 * e + 4]].id)) network.edges[5 * e + 3] |= FLAGS.EXCLUDED;
+        const id = network.ways[network.edges[5 * e + 4]].id;
+        if (excluded.has(id)) network.edges[5 * e + 3] |= FLAGS.EXCLUDED;
+        if (stepped.has(id)) network.edges[5 * e + 3] |= FLAGS.STEPS;
       }
     }
     const n = network.nodes.length / 2;

@@ -164,3 +164,15 @@ for (const it of itineraries) {
     console.log(`  ${it.id} (retour): ${res.distance} m, ${res.elevators.length} ascenseur(s)`);
   });
 }
+
+test('le passage de la Porte Rouge (marches, data/corrections.json → stepsWays) est traité comme un escalier', () => {
+  const wayIdx = network.ways.findIndex((w) => w.id === 176510133);
+  assert.ok(wayIdx >= 0, 'voie absente du réseau');
+  let n = 0;
+  for (let e = 0; e < network.edges.length / 5; e++) {
+    if (network.edges[5 * e + 4] !== wayIdx) continue;
+    n++;
+    assert.ok(network.edges[5 * e + 3] & FLAGS.STEPS, 'tronçon sans drapeau escalier');
+  }
+  assert.ok(n > 0);
+});

@@ -1,8 +1,8 @@
 // Application principale : carte Leaflet, couches PMR, itinéraires.
 /* global L */
-import { Router } from './router.js?v=202612022310';
-import { isOpen } from './hours.js?v=202612022310';
-import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202612022310';
+import { Router } from './router.js?v=202612022330';
+import { isOpen } from './hours.js?v=202612022330';
+import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202612022330';
 
 const CENTER = [43.7395, 7.4235];
 const WHEELCHAIR_SPEED = 55; // m/min (≈ 3,3 km/h, prudent en terrain urbain)
@@ -274,6 +274,38 @@ function addElevatorNotes(pois, corrections) {
   for (const { osm, note } of corrections?.elevatorNotes || []) {
     const f = pois.features.find((x) => x.properties.category === 'elevator' && x.properties.osm === osm);
     if (f) f.properties.note = note;
+  }
+}
+
+/**
+ * Voies avec des marches que OSM ne signale pas (data/corrections.json → stepsWays) :
+ * ajoutées à la couche Escaliers, avec le tracé de la voie pris dans le réseau piéton.
+ */
+function addStepsWays(pois, network, corrections) {
+  for (const sw of corrections?.stepsWays || []) {
+    const id = Number(String(sw.osm).replace('way/', ''));
+    const E = network.edges;
+    const segs = [];
+    for (let e = 0; e < E.length / 5; e++) if (network.ways[E[5 * e + 4]]?.id === id) segs.push([E[5 * e], E[5 * e + 1]]);
+    if (!segs.length) continue;
+    // remet les tronçons bout à bout, en partant d'une extrémité
+    const deg = new Map();
+    for (const [a, b] of segs) { deg.set(a, (deg.get(a) || 0) + 1); deg.set(b, (deg.get(b) || 0) + 1); }
+    let cur = [...deg].find(([, d]) => d === 1)?.[0] ?? segs[0][0];
+    const path = [cur];
+    const left = segs.slice();
+    while (left.length) {
+      const i = left.findIndex(([a, b]) => a === cur || b === cur);
+      if (i < 0) break;
+      const [a, b] = left.splice(i, 1)[0];
+      cur = a === cur ? b : a;
+      path.push(cur);
+    }
+    pois.features.push({
+      type: 'Feature',
+      geometry: { type: 'LineString', coordinates: path.map((n) => [network.nodes[2 * n + 1], network.nodes[2 * n]]) },
+      properties: { category: 'steps', osm: sw.osm, name: sw.name || null, note: sw.note || null, wheelchair: 'no' },
+    });
   }
 }
 
@@ -1016,6 +1048,7 @@ async function init() {
     state.network = network;
     addCorrectionPois(pois, corrections);
     addElevatorNotes(pois, corrections);
+    addStepsWays(pois, network, corrections);
     state.pois = pois;
     state.itineraries = itineraries;
     indexPhotos(await loadJson('data/photos.json').catch(() => ({ photos: [] })));

@@ -1,5 +1,5 @@
 {
-  "_comment": "Corrections locales des données OpenStreetMap, issues du terrain. excludeWays : voies OSM que le calcul d'itinéraire ne doit jamais emprunter (accès réservé, passage impraticable…). addLinks : liaisons sans marches qui existent sur place mais manquent dans OSM, entre deux points du réseau (coordonnées d'un nœud OSM, ou {\"elevator\": id OSM}) ; avec \"type\": \"elevator\", la liaison est un ascenseur absent d'OSM (osmRef : point OSM le plus proche, pour les photos ; multiple : true quand il faut enchaîner plusieurs ascenseurs). elevatorNotes : notes de terrain sur un ascenseur OSM existant (affichées dans sa fiche et dans l'itinéraire). ferries : traversées en bateau accessibles en fauteuil (ex. bateau-bus du port), entre deux nœuds du réseau, avec horaires (opening_hours), attente moyenne et durée de traversée en minutes. Chaque correction indique sa raison et la date du constat. Penser aussi à corriger OpenStreetMap quand c'est possible.",
+  "_comment": "Corrections locales des données OpenStreetMap, issues du terrain. excludeWays : voies OSM que le calcul d'itinéraire ne doit jamais emprunter (accès réservé, passage impraticable…). addLinks : liaisons sans marches qui existent sur place mais manquent dans OSM, entre deux points du réseau (coordonnées d'un nœud OSM, ou {\"elevator\": id OSM}) ; avec \"type\": \"elevator\", la liaison est un ascenseur absent d'OSM (osmRef : point OSM le plus proche, pour les photos ; multiple : true quand il faut enchaîner plusieurs ascenseurs). elevatorNotes : notes de terrain sur un ascenseur OSM existant (affichées dans sa fiche et dans l'itinéraire). ferries : traversées en bateau accessibles en fauteuil (ex. bateau-bus du port), entre deux nœuds du réseau, avec horaires (opening_hours), attente moyenne et durée de traversée en minutes. stepsWays : voies OSM qui comportent des marches non renseignées dans OSM (traitées comme des escaliers par le calcul et affichées dans la couche Escaliers). Chaque correction indique sa raison et la date du constat. Penser aussi à corriger OpenStreetMap quand c'est possible.",
   "excludeWays": [
     {
       "osm": "way/879995943",
@@ -12,6 +12,18 @@
       "name": "Passage sous immeuble de cette allée",
       "reason": "Allée de service privée (service=driveway), pas un cheminement piéton public : depuis l'avenue d'Ostende, le public prend l'ascenseur du parking de la Costa.",
       "date": "2026-11-16"
+    }
+  ],
+  "stepsWays": [
+    {
+      "osm": "way/176510133",
+      "name": "Passage de la Porte Rouge",
+      "note": {
+        "fr": "Le passage comporte des marches : non praticable en fauteuil.",
+        "en": "The passage has steps: not wheelchair accessible."
+      },
+      "reason": "Constat sur le terrain : le passage de la Porte Rouge, entre le boulevard de Suisse et l'avenue de la Costa, comporte des marches. OSM le décrit comme une rue (highway=residential) sans marches.",
+      "date": "2026-12-02"
     }
   ],
   "addLinks": [
