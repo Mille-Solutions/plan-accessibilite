@@ -1,5 +1,5 @@
 {
-  "_comment": "Corrections locales des données OpenStreetMap, issues du terrain. excludeWays : voies OSM que le calcul d'itinéraire ne doit jamais emprunter (accès réservé, passage impraticable…). addLinks : liaisons sans marches qui existent sur place mais manquent dans OSM, entre deux points du réseau (coordonnées d'un nœud OSM, ou {\"elevator\": id OSM}) ; avec \"type\": \"elevator\", la liaison est un ascenseur absent d'OSM (osmRef : point OSM le plus proche, pour les photos). ferries : traversées en bateau accessibles en fauteuil (ex. bateau-bus du port), entre deux nœuds du réseau, avec horaires (opening_hours), attente moyenne et durée de traversée en minutes. Chaque correction indique sa raison et la date du constat. Penser aussi à corriger OpenStreetMap quand c'est possible.",
+  "_comment": "Corrections locales des données OpenStreetMap, issues du terrain. excludeWays : voies OSM que le calcul d'itinéraire ne doit jamais emprunter (accès réservé, passage impraticable…). addLinks : liaisons sans marches qui existent sur place mais manquent dans OSM, entre deux points du réseau (coordonnées d'un nœud OSM, ou {\"elevator\": id OSM}) ; avec \"type\": \"elevator\", la liaison est un ascenseur absent d'OSM (osmRef : point OSM le plus proche, pour les photos ; multiple : true quand il faut enchaîner plusieurs ascenseurs). elevatorNotes : notes de terrain sur un ascenseur OSM existant (affichées dans sa fiche et dans l'itinéraire). ferries : traversées en bateau accessibles en fauteuil (ex. bateau-bus du port), entre deux nœuds du réseau, avec horaires (opening_hours), attente moyenne et durée de traversée en minutes. Chaque correction indique sa raison et la date du constat. Penser aussi à corriger OpenStreetMap quand c'est possible.",
   "excludeWays": [
     {
       "osm": "way/879995943",
@@ -47,6 +47,7 @@
       "type": "elevator",
       "name": "Parking des Pêcheurs",
       "osmRef": "node/6456373640",
+      "multiple": true,
       "note": {
         "fr": "Plusieurs ascenseurs à prendre à la suite (2 ou 3) entre l'avenue Saint-Martin et le niveau de la digue.",
         "en": "Several lifts to take one after another (2 or 3) between Avenue Saint-Martin and the seawall level."
@@ -120,6 +121,17 @@
       "crossingMinutes": 5,
       "reason": "Bateau-bus solaire de la Compagnie des Autobus de Monaco (ligne BB), accessible en fauteuil, qui traverse le port Hercule. Départ toutes les 20 min environ, de 8 h à 19 h 50 (horaires à confirmer sur cam.mc). Ticket de bus valable. Le trajet en bateau n'est pas cartographié dans les données piétonnes OSM.",
       "date": "2026-11-29"
+    }
+  ],
+  "elevatorNotes": [
+    {
+      "osm": "node/1872310865",
+      "name": "La Costa - Centre",
+      "note": {
+        "fr": "L'ascenseur est au bout d'un jardin qui se situe au-dessus du parking de la Costa.",
+        "en": "The lift is at the far end of a garden located above the La Costa car park."
+      },
+      "date": "2026-12-02"
     }
   ]
 }

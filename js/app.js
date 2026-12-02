@@ -269,6 +269,14 @@ function addCorrectionPois(pois, corrections) {
   }
 }
 
+/** Notes de terrain sur des ascenseurs OSM existants (data/corrections.json → elevatorNotes). */
+function addElevatorNotes(pois, corrections) {
+  for (const { osm, note } of corrections?.elevatorNotes || []) {
+    const f = pois.features.find((x) => x.properties.category === 'elevator' && x.properties.osm === osm);
+    if (f) f.properties.note = note;
+  }
+}
+
 // ---------------------------------------------------------------- Couches
 function buildLayers() {
   for (const cat of CATEGORIES) {
@@ -638,8 +646,8 @@ function stepText(s) {
   }
   if (s.type === 'elevator') {
     const name = s.name ? quote(s.name) : '';
-    // une note signale un groupe de plusieurs ascenseurs à enchaîner (ex. parking des Pêcheurs)
-    return `${t(s.note ? 'takeElevators' : 'takeElevator')}${name}`;
+    // « multiple » signale un groupe de plusieurs ascenseurs à enchaîner (ex. parking des Pêcheurs)
+    return `${t(s.multiple ? 'takeElevators' : 'takeElevator')}${name}`;
   }
   const isPath = ['footway', 'pedestrian', 'path', 'corridor', 'platform', 'crossing'].includes(s.highway);
   const name = s.name || (isPath ? t('unnamedPath') : t('unnamedRoad'));
@@ -1007,6 +1015,7 @@ async function init() {
     const corrections = await loadJson('data/corrections.json').catch(() => null);
     state.network = network;
     addCorrectionPois(pois, corrections);
+    addElevatorNotes(pois, corrections);
     state.pois = pois;
     state.itineraries = itineraries;
     indexPhotos(await loadJson('data/photos.json').catch(() => ({ photos: [] })));

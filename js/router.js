@@ -62,6 +62,10 @@ export class Router {
   constructor(network, corrections = null) {
     this.net = network;
     if (corrections?.addLinks?.length) this._addLinks(corrections.addLinks);
+    for (const { osm, note } of corrections?.elevatorNotes || []) {
+      const id = Number(String(osm).replace('node/', ''));
+      for (const el of Object.values(network.elevators)) if (el.id === id && !el.way) el.note = note;
+    }
     if (corrections?.ferries?.length) this._addLinks(corrections.ferries.map((f) => ({ ...f, ferry: true })));
     const excluded = new Set((corrections?.excludeWays || []).map((x) => Number(String(x.osm ?? x).replace('way/', ''))));
     if (excluded.size) {
@@ -136,6 +140,7 @@ export class Router {
           id: -(wayIdx + 1), way: true, osmRef: link.osmRef || null, name: link.name || null,
           opening_hours: link.opening_hours || null, wheelchair: link.wheelchair || 'yes', level: link.level || null,
           note: link.note || null,
+          multiple: link.multiple || false,
           penalty: link.penalty ?? null,
         };
         net.edges.push(a, b, Math.max(1, Math.round(len * 10)), FLAGS.ELEVATOR, wayIdx);
@@ -445,7 +450,7 @@ export class Router {
     result.elevators.push({ key, osm, id: info.id, name: info.name, note: info.note || null, opening_hours: info.opening_hours, open, wheelchair: info.wheelchair, level: info.level, lat, lon });
     if (!info.opening_hours) result.warnings.add('elevator-hours-unknown');
     else if (open === null) result.warnings.add('elevator-hours-unparsed');
-    result.steps.push({ type: 'elevator', osm, name: info.name, note: info.note || null, opening_hours: info.opening_hours, open, level: info.level, lat, lon });
+    result.steps.push({ type: 'elevator', osm, name: info.name, note: info.note || null, multiple: info.multiple || false, opening_hours: info.opening_hours, open, level: info.level, lat, lon });
   }
 
   _noteViaElevator(node, opt, result) {
