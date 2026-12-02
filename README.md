@@ -51,7 +51,7 @@ avec des contrastes d'au moins 4,5:1.
   - affiche distance, durée estimée, ascenseurs empruntés, points d'attention et feuille de route ;
   - peut afficher en comparaison le trajet piéton le plus court (avec escaliers).
 - **Trajets de référence** (cas de test) : Bd de Belgique par la gare (ascenseur Sainte-Dévote / Belgique,
-  galerie Sainte-Dévote, sortie Port Hercule), Adagio Beausoleil (par l'ascenseur du marché de
+  galerie Sainte-Dévote, sortie Port Hercule), Adagio Palais Joséphine, à Beausoleil (à ne pas confondre avec l'Adagio Monte Cristo ; par l'ascenseur du marché de
   Monte-Carlo, avenue Saint-Charles), Odalys Beausoleil → Yacht Club, et place du Palais → Yacht Club
   par les ascenseurs du parking des Pêcheurs et de la digue, puis le bateau-bus.
 - **Mon trajet** : départ / arrivée posés sur la carte (ou « Ma position »), marqueurs déplaçables.

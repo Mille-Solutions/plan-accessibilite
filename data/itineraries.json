@@ -54,19 +54,19 @@
     {
       "id": "adagio",
       "name": {
-        "fr": "Adagio Beausoleil → Yacht Club",
-        "en": "Adagio Beausoleil → Yacht Club"
+        "fr": "Adagio Palais Joséphine → Yacht Club",
+        "en": "Adagio Palais Joséphine → Yacht Club"
       },
       "nameReverse": {
-        "fr": "Yacht Club → Adagio Beausoleil",
-        "en": "Yacht Club → Adagio Beausoleil"
+        "fr": "Yacht Club → Adagio Palais Joséphine",
+        "en": "Yacht Club → Adagio Palais Joséphine"
       },
       "from": {
         "lat": 43.74269,
         "lon": 7.42564,
         "label": {
-          "fr": "Aparthotel Adagio, Beausoleil",
-          "en": "Adagio Aparthotel, Beausoleil"
+          "fr": "Aparthotel Adagio Palais Joséphine, Beausoleil",
+          "en": "Adagio Palais Joséphine Aparthotel, Beausoleil"
         }
       },
       "to": "ycm"
