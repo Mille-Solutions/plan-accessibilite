@@ -6,12 +6,12 @@
         "fr": "Yacht Club de Monaco",
         "en": "Yacht Club de Monaco"
       },
-      "lat": 43.73775,
-      "lon": 7.4285,
+      "lat": 43.73732,
+      "lon": 7.4278,
       "snapWays": [
-        432758052
+        203711529
       ],
-      "_comment": "Le public entre au Yacht Club par le haut : passerelle de niveau 1 (voie OSM 432758052), atteinte par l'ascenseur « CCAM - MH » depuis le boulevard Louis II. L'accès par le Quai Louis II est réservé au personnel (voir data/corrections.json)."
+      "_comment": "Point de rendez-vous sur le Quai Louis II (voie OSM 203711529), entre la boutique IQOS (node/10025656393) et le ponton (way/550688579). Le quai est accessible au public (constat du 2 décembre 2026)."
     }
   },
   "itineraries": [
@@ -69,6 +69,15 @@
           "en": "Adagio Palais Joséphine Aparthotel, Beausoleil"
         }
       },
+      "via": [
+        {
+          "elevator": 4317155597,
+          "label": {
+            "fr": "Ascenseur « Yacht Club », vers le quai Louis II",
+            "en": "“Yacht Club” lift, down to Quai Louis II"
+          }
+        }
+      ],
       "to": "ycm"
     },
     {

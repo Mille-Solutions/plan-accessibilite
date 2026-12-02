@@ -34,8 +34,6 @@ test('le trajet 1 traverse la gare par la galerie Sainte-Dévote, sans détour',
   assert.equal(res.elevators.filter((e) => e.name === 'Saint Dévote / Belgique').length, 1, 'ascenseur compté en double');
   assert.ok(res.steps.some((s) => s.type === 'entrance' && s.name === 'Port Hercule'), 'sortie Port Hercule absente');
   assert.ok(res.steps.some((s) => s.name === 'Galerie Sainte-Dévote'), 'galerie Sainte-Dévote absente');
-  assert.ok(res.elevators.some((e) => e.name === 'CCAM - MH'), 'ascenseur CCAM - MH absent');
-  // ~950 m depuis que l'arrivée se fait au niveau du quai (761 m quand elle aboutissait, à tort, sur le trottoir du boulevard)
   assert.ok(res.distance < 1100, `trajet trop long : ${res.distance} m`);
 });
 
@@ -54,7 +52,7 @@ test('les entrées accessibles de la gare sont reliées à la sortie Port Hercul
   }
 });
 
-test('le trajet 2 descend de l\'avenue Saint-Charles piétonne par l\'ascenseur du marché, sans détour', () => {
+test('le trajet 2 prend l\'ascenseur du marché, puis l\'ascenseur « Yacht Club » pour descendre au quai', () => {
   const it = itineraries.find((x) => x.id === 'adagio');
   for (const [from, to] of [[it.from, destinations[it.to]], [destinations[it.to], it.from]]) {
     const res = router.route({ from, to, options: { date: MONDAY_10H } });
@@ -81,19 +79,20 @@ test('horaires des ascenseurs', () => {
   assert.equal(isOpen(null, MONDAY_10H), null);
 });
 
-test('l\'arrivée au Yacht Club se fait par le haut (passerelle, ascenseur CCAM - MH), pas par le quai réservé au personnel', () => {
-  const PASSERELLE = 432758052;
+test('l\'arrivée au Yacht Club se fait sur le Quai Louis II, entre IQOS et le ponton, sans passage réservé au personnel', () => {
+  const QUAI = 203711529;
   const STAFF = new Set(corrections.excludeWays.map((x) => Number(x.osm.replace('way/', ''))));
+  const { lat, lon } = destinations.ycm;
+  assert.ok(lat > 43.7371 && lat < 43.7375 && lon > 7.4275 && lon < 7.4281, 'point d\'arrivée hors de la zone IQOS / ponton');
   for (const from of [{ lat: 43.73705, lon: 7.4232 }, ...itineraries.map((it) => it.from)]) {
     const res = router.route({ from, to: destinations.ycm, options: { date: MONDAY_10H } });
     assert.ok(res.ok, `pas d'itinéraire depuis ${JSON.stringify(from)}`);
+    const end = res.coords[res.coords.length - 1];
+    assert.ok(Math.abs(end[0] - lat) < 0.00005 && Math.abs(end[1] - lon) < 0.00005, `arrivée trop loin du point de rendez-vous depuis ${JSON.stringify(from)}`);
     const wayOf = (e) => network.ways[network.edges[5 * e + 4]].id;
-    assert.equal(wayOf(res.pathEdges[res.pathEdges.length - 1]), PASSERELLE, `arrivée hors de la passerelle depuis ${JSON.stringify(from)}`);
     assert.ok(!res.pathEdges.some((e) => STAFF.has(wayOf(e))), 'le trajet emprunte un accès réservé au personnel');
   }
-  // depuis l'avenue J.-F. Kennedy (Miramar), il faut l'ascenseur CCAM - MH
-  const miramar = router.route({ from: { lat: 43.73705, lon: 7.4232 }, to: destinations.ycm, options: { date: MONDAY_10H } });
-  assert.ok(miramar.elevators.some((e) => e.name === 'CCAM - MH'));
+  assert.ok(!STAFF.has(QUAI), 'le Quai Louis II est public');
 });
 
 test('rues superposées : avenue d\'Ostende au-dessus de l\'avenue J.-F. Kennedy', () => {
@@ -107,22 +106,23 @@ test('rues superposées : avenue d\'Ostende au-dessus de l\'avenue J.-F. Kennedy
   assert.deepEqual(router.levelChoices(43.74269, 7.42564), []);
 });
 
-test('côté Casino : ascenseur « Louis II / CCAM », galerie puis ascenseur « CCAM - MH »', () => {
+test('côté Casino, vers la passerelle du club : ascenseur « Louis II / CCAM », galerie puis ascenseur « CCAM - MH »', () => {
   assert.equal(router.linkErrors.length, 0, 'une liaison de data/corrections.json ne correspond à aucun nœud');
-  const casino = router.route({ from: { lat: 43.7395, lon: 7.4283 }, to: destinations.ycm, options: { date: MONDAY_10H } });
+  const PASSERELLE = { lat: 43.73775, lon: 7.4285, snapWays: [432758052] }; // niveau 1 du club, au-dessus du quai
+  const casino = router.route({ from: { lat: 43.7395, lon: 7.4283 }, to: PASSERELLE, options: { date: MONDAY_10H } });
   assert.ok(casino.ok);
   const names = casino.elevators.map((e) => e.name);
   assert.deepEqual(names.slice(-2), ['Louis II / CCAM', 'CCAM - MH']);
   assert.ok(casino.steps.some((s) => s.name === 'Galerie du CCAM'));
 });
 
-test('avenue d\'Ostende : ascenseur du parking de la Costa, puis CCAM - MH', () => {
+test('avenue d\'Ostende : ascenseur du parking de la Costa, puis le quai', () => {
   const A = { lat: 43.73735, lon: 7.4244 };
   const ostende = router.levelChoices(A.lat, A.lon).find((c) => c.name === "Avenue d'Ostende");
   assert.ok(ostende, 'avenue d\'Ostende non proposée au départ');
   const res = router.route({ from: { ...A, snapWays: ostende.ways }, to: destinations.ycm, options: { date: MONDAY_10H } });
   assert.ok(res.ok);
-  assert.deepEqual(res.elevators.map((e) => e.name), ['La Costa - Centre', 'CCAM - MH']);
+  assert.deepEqual(res.elevators.map((e) => e.name), ['La Costa - Centre']);
 });
 
 test('le bateau-bus traverse le port pendant ses horaires, et le calcul fait le tour du port quand il ne circule pas', () => {
@@ -145,7 +145,7 @@ test('depuis la place du Palais : ascenseurs du parking des Pêcheurs et de la d
   const res = router.route({ from: it.from, via: it.via || [], to: destinations[it.to], options: { date: MONDAY_10H } });
   assert.ok(res.ok);
   const names = res.steps.filter((s) => s.type !== 'walk').map((s) => `${s.type}:${s.name}`);
-  assert.deepEqual(names, ['elevator:Parking des Pêcheurs', 'elevator:Digue (WC)', 'ferry:Bateau-bus', 'elevator:CCAM - MH']);
+  assert.deepEqual(names, ['elevator:Parking des Pêcheurs', 'elevator:Digue (WC)', 'ferry:Bateau-bus']);
   assert.ok(res.distance < 2000, `distance à pied inattendue : ${res.distance} m`);
 });
 

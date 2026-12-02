@@ -52,7 +52,7 @@ avec des contrastes d'au moins 4,5:1.
   - peut afficher en comparaison le trajet piéton le plus court (avec escaliers).
 - **Trajets de référence** (cas de test) : Bd de Belgique par la gare (ascenseur Sainte-Dévote / Belgique,
   galerie Sainte-Dévote, sortie Port Hercule), Adagio Palais Joséphine, à Beausoleil (à ne pas confondre avec l'Adagio Monte Cristo ; par l'ascenseur du marché de
-  Monte-Carlo, avenue Saint-Charles), Odalys Beausoleil → Yacht Club, et place du Palais → Yacht Club
+  Monte-Carlo, avenue Saint-Charles, puis l'ascenseur « Yacht Club » pour descendre au quai), Odalys Beausoleil → Yacht Club, et place du Palais → Yacht Club
   par les ascenseurs du parking des Pêcheurs et de la digue, puis le bateau-bus.
 - **Mon trajet** : départ / arrivée posés sur la carte (ou « Ma position »), marqueurs déplaçables.
 - **OpenRouteService (optionnel)** : avec une clé API gratuite, comparaison avec leur profil « wheelchair ».
@@ -87,8 +87,11 @@ Pour une autre destination, l'ajouter dans `destinations` et y faire référence
 ## Corrections issues du terrain
 
 [`data/corrections.json`](data/corrections.json) liste les voies OSM que le calcul ne doit jamais emprunter
-(accès réservé, passage impraticable), avec la raison et la date du constat. Exemple : l'accès au Yacht Club
-par le Quai Louis II, réservé au personnel ; le public entre par le haut, via l'ascenseur « CCAM - MH ».
+(accès réservé, passage impraticable), avec la raison et la date du constat. Exemple : l'allée de service
+privée entre l'avenue d'Ostende et le boulevard Louis II.
+
+Les trajets vers le Yacht Club arrivent sur le **Quai Louis II**, accessible au public, entre la boutique
+IQOS et le ponton (destination `ycm` de [`data/itineraries.json`](data/itineraries.json)).
 `addLinks` ajoute les liaisons qui existent sur place mais manquent dans OSM (ex. la galerie entre les ascenseurs
 « Louis II / CCAM » et « CCAM - MH »). Une liaison `"type": "elevator"` ajoute un ascenseur absent d'OSM ou
 qu'OSM ne relie pas au réseau sans marches : celui du marché de Monte-Carlo, à côté de l'escalator entre
@@ -171,7 +174,7 @@ node --test tests/
 ```
 
 Vérifie l'import des photos (lecture GPS, nettoyage des métadonnées, redressement, rapprochement), que les trajets de référence existent, n'empruntent aucun escalier, que le trajet 1 passe bien
-par les deux ascenseurs de la gare, que le trajet 2 prend l'ascenseur du marché de Monte-Carlo dans les deux sens, et l'interprétation des horaires d'ouverture.
+par les deux ascenseurs de la gare, que l'arrivée se fait sur le Quai Louis II entre IQOS et le ponton, que le trajet 2 prend l'ascenseur du marché de Monte-Carlo et l'ascenseur « Yacht Club » dans les deux sens, et l'interprétation des horaires d'ouverture.
 
 ## Limites connues
 

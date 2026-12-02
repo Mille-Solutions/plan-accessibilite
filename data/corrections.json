@@ -2,18 +2,6 @@
   "_comment": "Corrections locales des données OpenStreetMap, issues du terrain. excludeWays : voies OSM que le calcul d'itinéraire ne doit jamais emprunter (accès réservé, passage impraticable…). addLinks : liaisons sans marches qui existent sur place mais manquent dans OSM, entre deux points du réseau (coordonnées d'un nœud OSM, ou {\"elevator\": id OSM}) ; avec \"type\": \"elevator\", la liaison est un ascenseur absent d'OSM (osmRef : point OSM le plus proche, pour les photos). ferries : traversées en bateau accessibles en fauteuil (ex. bateau-bus du port), entre deux nœuds du réseau, avec horaires (opening_hours), attente moyenne et durée de traversée en minutes. Chaque correction indique sa raison et la date du constat. Penser aussi à corriger OpenStreetMap quand c'est possible.",
   "excludeWays": [
     {
-      "osm": "way/203711529",
-      "name": "Quai Louis II",
-      "reason": "Accès au Yacht Club par le quai réservé au personnel du club ; le public entre par le haut (ascenseur CCAM - MH).",
-      "date": "2026-11-16"
-    },
-    {
-      "osm": "way/585654708",
-      "name": "Passage entre l'ascenseur « Yacht Club » et le quai",
-      "reason": "Accès au club par le niveau du quai réservé au personnel.",
-      "date": "2026-11-16"
-    },
-    {
       "osm": "way/879995943",
       "name": "Allée privée entre l'avenue d'Ostende et le boulevard Louis II",
       "reason": "Allée de service privée (service=driveway), pas un cheminement piéton public : depuis l'avenue d'Ostende, le public prend l'ascenseur du parking de la Costa.",
