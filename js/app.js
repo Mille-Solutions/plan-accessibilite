@@ -1,8 +1,8 @@
 // Application principale : carte Leaflet, couches PMR, itinéraires.
 /* global L */
-import { Router } from './router.js?v=202612022200';
-import { isOpen } from './hours.js?v=202612022200';
-import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202612022200';
+import { Router } from './router.js?v=202612022310';
+import { isOpen } from './hours.js?v=202612022310';
+import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202612022310';
 
 const CENTER = [43.7395, 7.4235];
 const WHEELCHAIR_SPEED = 55; // m/min (≈ 3,3 km/h, prudent en terrain urbain)
@@ -41,6 +41,8 @@ const state = {
 const VERIFY_PHOTOS = new URLSearchParams(location.search).get('verif') === 'photos';
 
 const $ = (id) => document.getElementById(id);
+/** Locale des dates et nombres : anglais britannique pour l'interface anglaise. */
+const dateLocale = () => (getLang() === 'en' ? 'en-GB' : 'fr-FR');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function store(key, value) { try { localStorage.setItem(key, value); } catch { /* ignore */ } }
@@ -481,7 +483,7 @@ function options(extra = {}) {
 }
 
 function fmtDist(m) {
-  return m >= 1000 ? t('km', { n: (m / 1000).toLocaleString(getLang(), { maximumFractionDigits: 1 }) }) : t('meters', { n: Math.round(m) });
+  return m >= 1000 ? t('km', { n: (m / 1000).toLocaleString(dateLocale(), { maximumFractionDigits: 1 }) }) : t('meters', { n: Math.round(m) });
 }
 
 /**
@@ -676,6 +678,7 @@ function renderResult(res, walk) {
       <div><span class="k">${esc(t('distance'))}</span><span class="v">${esc(fmtDist(res.distance))}</span></div>
       <div><span class="k">${esc(t('duration'))}</span><span class="v">${esc(t('minutes', { n: minutes }))}</span></div>
     </div>
+    <p class="route-disclaimer">${esc(t('routeDisclaimer'))}</p>
     ${walk && walk.ok ? `<p class="walk-compare">${esc(t('walkCompare', { d: fmtDist(walk.distance) }))}</p>` : ''}
     <h4>${esc(t('steps'))}</h4><p class="hint step-hint">${esc(t('stepHint'))}</p><ol class="step-list route-steps">${steps}</ol>
     <h4>${esc(t('warnings'))}</h4><ul class="warn-list">${warns.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
@@ -716,7 +719,7 @@ function qrSvg(text) {
 }
 
 function fmtDateTime(d) {
-  return d.toLocaleString(getLang(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 }
 
 function buildPrintSheet(res) {
@@ -736,7 +739,8 @@ function buildPrintSheet(res) {
       <div><span class="k">${esc(t('elevatorsUsed'))}</span><span class="v">${res.elevators.length}</span></div>
       <div><span class="k">${esc(t('departure'))}</span><span class="v small">${esc(fmtDateTime(opt.date))}</span></div>
     </div>
-    <p class="print-options">${esc(optionText)}</p>`;
+    <p class="print-options">${esc(optionText)}</p>
+    <p class="route-disclaimer">${esc(t('routeDisclaimer'))}</p>`;
 
   const stops = routeStops(res);
   const steps = res.steps.map((s) => {
@@ -767,7 +771,7 @@ function buildPrintSheet(res) {
       <div class="print-qr">${qrSvg(url)}</div>
       <div>
         <p><strong>${esc(t('printOnline'))}</strong><br><span class="print-url">${esc(url)}</span></p>
-        <p>${esc(t('printFooter', { d: new Date().toLocaleDateString(getLang()), osm: state.network ? new Date(state.network.generated).toLocaleDateString(getLang()) : '' }))}</p>
+        <p>${esc(t('printFooter', { d: new Date().toLocaleDateString(dateLocale()), osm: state.network ? new Date(state.network.generated).toLocaleDateString(dateLocale()) : '' }))}</p>
       </div>
     </footer>`;
 }
@@ -893,11 +897,12 @@ function setupTabs() {
 function refreshLanguage() {
   applyStatic();
   document.title = t('title');
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('metaDescription'));
   $('lang-btn').setAttribute('lang', getLang() === 'fr' ? 'en' : 'fr');
   renderTrips();
   renderEndpoints();
   if (state.pois) renderLayerList();
-  if (state.network) $('data-date').textContent = t('dataDate', { d: new Date(state.network.generated).toLocaleDateString(getLang()) });
+  if (state.network) $('data-date').textContent = t('dataDate', { d: new Date(state.network.generated).toLocaleDateString(dateLocale()) });
   if (state.lastResult) calculate();
   if (state.picking) $('pick-hint').textContent = t(state.picking === 'from' ? 'pickFromHint' : 'pickToHint');
 }

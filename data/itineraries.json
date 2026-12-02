@@ -127,11 +127,11 @@
       "id": "place-du-palais",
       "name": {
         "fr": "Place du Palais → Yacht Club, par le bateau-bus",
-        "en": "Place du Palais → Yacht Club, by bus boat"
+        "en": "Place du Palais → Yacht Club, by boat shuttle"
       },
       "nameReverse": {
         "fr": "Yacht Club → Place du Palais, par le bateau-bus",
-        "en": "Yacht Club → Place du Palais, by bus boat"
+        "en": "Yacht Club → Place du Palais, by boat shuttle"
       },
       "from": {
         "lat": 43.73107,
@@ -147,7 +147,7 @@
           "lon": 7.4271733,
           "label": {
             "fr": "Bateau-bus, ponton du Quai Antoine Ier",
-            "en": "Bus boat, Quai Antoine Ier landing"
+            "en": "Boat shuttle, Quai Antoine Ier landing"
           }
         }
       ],

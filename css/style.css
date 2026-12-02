@@ -206,6 +206,8 @@ body {
 .step-list li.elev { font-weight: 700; color: var(--c-elevator); }
 .step-list li.entr, .step-list li.ferry { font-weight: 700; }
 .walk-compare { color: var(--muted); font-size: .9rem; }
+.route-disclaimer { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--border); color: var(--muted); font-size: .88rem; }
+.intro { margin-top: 0; }
 
 /* Couches */
 .layer-list { display: grid; gap: 8px; }
@@ -384,6 +386,7 @@ body.printing .map { flex: none; width: 186mm; height: 88mm; }
   .print-summary .v { font: 700 14pt/1.2 var(--font-title); color: #022e5f; }
   .print-summary .v.small { font: 500 10pt/1.4 var(--font-text); color: #1a1a1a; }
   .print-options { margin: 2mm 0 0; font-size: 8.5pt; color: #5a6472; }
+  .route-disclaimer { margin: 1.5mm 0 0; padding: 0; border: 0; font-size: 8.5pt; color: #5a6472; }
 
   #print-sheet h2 {
     margin: 4mm 0 1.5mm; font: 700 9pt var(--font-title); letter-spacing: 1.5pt; text-transform: uppercase; color: #a65b2a;
