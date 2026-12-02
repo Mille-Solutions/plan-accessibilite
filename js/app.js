@@ -1,8 +1,8 @@
 // Application principale : carte Leaflet, couches PMR, itinéraires.
 /* global L */
-import { Router } from './router.js?v=202612021200';
-import { isOpen } from './hours.js?v=202612021200';
-import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202612021200';
+import { Router } from './router.js?v=202612022200';
+import { isOpen } from './hours.js?v=202612022200';
+import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202612022200';
 
 const CENTER = [43.7395, 7.4235];
 const WHEELCHAIR_SPEED = 55; // m/min (≈ 3,3 km/h, prudent en terrain urbain)
@@ -214,7 +214,8 @@ document.addEventListener('click', (e) => {
 function popupHtml(p) {
   const title = p.name || p.description || t(`cat_${p.category}`);
   const rows = [];
-  if (p.category === 'elevator' || p.opening_hours) rows.push([t('hours'), hoursBadge(p.opening_hours)]);
+  // horaires inconnus : pas de ligne « Horaires » dans la fiche
+  if (p.opening_hours) rows.push([t('hours'), hoursBadge(p.opening_hours)]);
   if (p.category === 'elevator') rows.push([t('status'), esc(t('statusNoLive'))]);
   const wc = p.category === 'toilets' ? (p.wheelchair || p['toilets:wheelchair']) : p.wheelchair;
   if (p.category !== 'steps' || wc) rows.push([t('wheelchair'), esc(wheelchairText(wc))]);
