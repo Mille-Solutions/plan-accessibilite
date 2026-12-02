@@ -59,6 +59,10 @@
       "type": "elevator",
       "name": "Parking des Pêcheurs",
       "osmRef": "node/6456373640",
+      "note": {
+        "fr": "Plusieurs ascenseurs à prendre à la suite (2 ou 3) entre l'avenue Saint-Martin et le niveau de la digue.",
+        "en": "Several lifts to take one after another (2 or 3) between Avenue Saint-Martin and the seawall level."
+      },
       "from": {
         "lat": 43.731119,
         "lon": 7.425916,

@@ -1,8 +1,8 @@
 // Calcul d'itinéraire PMR côté client (Dijkstra) sur le graphe produit par network-builder.js.
 // Module ES sans dépendance, utilisé par l'application et par les tests Node.
 
-import { FLAGS, haversine } from './network-builder.js?v=202611291600';
-import { isOpen } from './hours.js?v=202611291600';
+import { FLAGS, haversine } from './network-builder.js?v=202612021000';
+import { isOpen } from './hours.js?v=202612021000';
 
 const DEFAULTS = {
   wheelchair: true,     // exclut escaliers, escalators, wheelchair=no, obstacles
@@ -135,6 +135,7 @@ export class Router {
         net.elevators[`w${wayIdx}`] = {
           id: -(wayIdx + 1), way: true, osmRef: link.osmRef || null, name: link.name || null,
           opening_hours: link.opening_hours || null, wheelchair: link.wheelchair || 'yes', level: link.level || null,
+          note: link.note || null,
         };
         net.edges.push(a, b, Math.max(1, Math.round(len * 10)), FLAGS.ELEVATOR, wayIdx);
         continue;
@@ -441,10 +442,10 @@ export class Router {
     const open = isOpen(info.opening_hours, opt.date);
     const lat = this.lat(node), lon = this.lon(node);
     const osm = info.osmRef || `${info.way ? 'way' : 'node'}/${info.id}`;
-    result.elevators.push({ key, osm, id: info.id, name: info.name, opening_hours: info.opening_hours, open, wheelchair: info.wheelchair, level: info.level, lat, lon });
+    result.elevators.push({ key, osm, id: info.id, name: info.name, note: info.note || null, opening_hours: info.opening_hours, open, wheelchair: info.wheelchair, level: info.level, lat, lon });
     if (!info.opening_hours) result.warnings.add('elevator-hours-unknown');
     else if (open === null) result.warnings.add('elevator-hours-unparsed');
-    result.steps.push({ type: 'elevator', osm, name: info.name, opening_hours: info.opening_hours, open, level: info.level, lat, lon });
+    result.steps.push({ type: 'elevator', osm, name: info.name, note: info.note || null, opening_hours: info.opening_hours, open, level: info.level, lat, lon });
   }
 
   _noteViaElevator(node, opt, result) {

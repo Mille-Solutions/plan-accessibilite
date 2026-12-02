@@ -439,6 +439,8 @@ body.printing .map { flex: none; width: 186mm; height: 88mm; }
   background: var(--selected-bg); color: var(--heading); border: 1.5px solid var(--border);
 }
 .route-steps .step-body { flex: 1; min-width: 0; }
+.route-steps .step-note, .elev-note { display: block; margin-top: 2px; font-size: .9em; color: var(--muted, #555); }
+.elev-note { margin: 6px 0; }
 .route-steps > li.elev::before, .route-steps > li.entr::before, .route-steps > li.ferry::before { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
 
 /* Étapes cliquables : mise en évidence sur la carte */

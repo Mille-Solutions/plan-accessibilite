@@ -1,8 +1,8 @@
 // Application principale : carte Leaflet, couches PMR, itinéraires.
 /* global L */
-import { Router } from './router.js?v=202611291600';
-import { isOpen } from './hours.js?v=202611291600';
-import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202611291600';
+import { Router } from './router.js?v=202612021000';
+import { isOpen } from './hours.js?v=202612021000';
+import { t, loc, getLang, setLang, applyStatic } from './i18n.js?v=202612021000';
 
 const CENTER = [43.7395, 7.4235];
 const WHEELCHAIR_SPEED = 55; // m/min (≈ 3,3 km/h, prudent en terrain urbain)
@@ -229,6 +229,7 @@ function popupHtml(p) {
     <div class="muted">${esc(t(`cat_${p.category}`))}</div>
     <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>
     ${p.category === 'elevator' && !p.routable ? `<p class="muted">${esc(t('notRoutable'))}</p>` : ''}
+    ${p.note ? `<p class="elev-note">${esc(loc(p.note))}</p>` : ''}
     ${p['wheelchair:description'] ? `<p>${esc(p['wheelchair:description'])}</p>` : ''}
     ${galleryHtml(photos, title)}
     ${p.correction
@@ -238,12 +239,18 @@ function popupHtml(p) {
 
 /**
  * Ascenseurs absents d'OSM, déclarés dans data/corrections.json (addLinks de type « elevator ») :
- * ajoutés à la couche Ascenseurs, sauf si l'ascenseur OSM de référence (osmRef) y figure déjà.
+ * ajoutés à la couche Ascenseurs, sauf si l'ascenseur OSM de référence (osmRef) y figure déjà :
+ * celui-ci reçoit alors le nom et la note de la correction s'il n'en a pas.
  */
 function addCorrectionPois(pois, corrections) {
   for (const link of corrections?.addLinks || []) {
     if (link.type !== 'elevator') continue;
-    if (pois.features.some((f) => f.properties.category === 'elevator' && f.properties.osm === link.osmRef)) continue;
+    const ref = pois.features.find((f) => f.properties.category === 'elevator' && f.properties.osm === link.osmRef);
+    if (ref) {
+      ref.properties.name ??= link.name || null;
+      if (link.note) ref.properties.note = link.note;
+      continue;
+    }
     const ends = [link.from, link.to].filter((p) => p.lat !== undefined);
     if (!ends.length) continue;
     const lat = ends.reduce((s, p) => s + p.lat, 0) / ends.length;
@@ -253,7 +260,7 @@ function addCorrectionPois(pois, corrections) {
       geometry: { type: 'Point', coordinates: [lon, lat] },
       properties: {
         category: 'elevator', osm: link.osmRef || null, name: link.name || null, wheelchair: link.wheelchair || 'yes',
-        opening_hours: link.opening_hours || null, level: link.level || null, routable: true, correction: true,
+        opening_hours: link.opening_hours || null, level: link.level || null, note: link.note || null, routable: true, correction: true,
       },
     });
   }
@@ -577,7 +584,7 @@ function drawRoute(res, walk) {
     const label = group.map(({ stop, n }) => `${n}. ${stepText(stop)}`).join(' — ');
     const { lat, lon } = group[0].stop;
     L.marker([lat, lon], { icon: stopIcon(group), title: label, alt: label, zIndexOffset: 2000, keyboard: true })
-      .bindTooltip(group.map(({ stop, n }) => `${n}. ${esc(stepText(stop))}`).join('<br>'), { direction: 'top', offset: [0, -18] })
+      .bindTooltip(group.map(({ stop, n }) => `${n}. ${esc(stepText(stop))}${stop.note ? `<br><em>${esc(loc(stop.note))}</em>` : ''}`).join('<br>'), { direction: 'top', offset: [0, -18] })
       .addTo(routeLayer);
   }
   map.fitBounds(line.getBounds(), { padding: [40, 40], maxZoom: 18 });
@@ -628,7 +635,8 @@ function stepText(s) {
   }
   if (s.type === 'elevator') {
     const name = s.name ? quote(s.name) : '';
-    return `${t('takeElevator')}${name}`;
+    // une note signale un groupe de plusieurs ascenseurs à enchaîner (ex. parking des Pêcheurs)
+    return `${t(s.note ? 'takeElevators' : 'takeElevator')}${name}`;
   }
   const isPath = ['footway', 'pedestrian', 'path', 'corridor', 'platform', 'crossing'].includes(s.highway);
   const name = s.name || (isPath ? t('unnamedPath') : t('unnamedRoad'));
@@ -660,7 +668,7 @@ function renderResult(res, walk) {
     const pics = s.osm ? galleryHtml(photosFor(s.osm), s.name, 'gallery gallery-small') : '';
     const cls = s.type === 'elevator' ? 'elev' : s.type === 'entrance' ? 'entr' : s.type === 'ferry' ? 'ferry' : '';
     // ligne en flex centrée : pastille bleue (::before), pastille jaune éventuelle, puis le texte
-    return `<li class="${cls}" data-step="${i}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(stepText(s))} – ${esc(t('showStep'))}">${num}<span class="step-body">${esc(stepText(s))}${pics}</span></li>`;
+    return `<li class="${cls}" data-step="${i}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(stepText(s))}${s.note ? ` – ${esc(loc(s.note))}` : ''} – ${esc(t('showStep'))}">${num}<span class="step-body">${esc(stepText(s))}${s.note ? `<span class="step-note">${esc(loc(s.note))}</span>` : ''}${pics}</span></li>`;
   }).join('');
   box.innerHTML = `${levels}
     <div class="summary">
@@ -736,7 +744,7 @@ function buildPrintSheet(res) {
     let extra = '';
     if (s.type === 'elevator') {
       const lab = s.open === true ? t('open') : s.open === false ? t('closed') : t('hoursUnknown');
-      extra = `<div class="print-step-info">${s.level ? `${esc(t('level'))} ${esc(s.level)} · ` : ''}${esc(t('hours'))} : ${esc(s.opening_hours || lab)}</div>`;
+      extra = `${s.note ? `<div class="print-step-info">${esc(loc(s.note))}</div>` : ''}<div class="print-step-info">${s.level ? `${esc(t('level'))} ${esc(s.level)} · ` : ''}${esc(t('hours'))} : ${esc(s.opening_hours || lab)}</div>`;
     }
     if (s.type === 'ferry') {
       extra = `<div class="print-step-info">${esc(t('ferryInfo'))} · ${esc(t('hours'))} : ${esc(s.opening_hours || t('hoursUnknown'))}</div>`;
